@@ -12,7 +12,9 @@
   "dependencies": {
     "firebase": "^13.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.19",
