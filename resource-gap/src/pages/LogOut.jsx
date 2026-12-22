@@ -1,13 +1,19 @@
 import { signOut } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
+import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router';
 
 function LogOut() {
+  const navigate = useNavigate();
+
   async function logOut() {
     try {
       const result = await signOut(auth);
-      console.log(`Logged out successfully`, result);
+      toast.success("Logged out successfully");
+      navigate('/');
     } catch (error) {
       console.log(error);
+      toast.error(error.message);
     }
   }
   return (

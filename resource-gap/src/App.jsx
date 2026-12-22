@@ -10,6 +10,7 @@ import LogOut from './pages/LogOut';
 import SignUp from './pages/SignUp';
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router';
 import { AuthProvider, useAuth } from '../context/AuthContext';
+import { ToastContainer } from 'react-toastify';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -48,6 +49,7 @@ function App() {
   return (
     <AuthProvider>
       <AppContent />
+      <ToastContainer />
     </AuthProvider>
   )
 }

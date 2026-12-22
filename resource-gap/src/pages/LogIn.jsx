@@ -2,6 +2,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { auth } from '../../lib/firebase';
+import { toast } from 'react-toastify';
 
 function LogIn() {
   const navigate = useNavigate();
@@ -14,9 +15,16 @@ function LogIn() {
 
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
-      console.log(`Logged into ${email} successfully`, result);
+      toast.success(`Logged into ${email} successfully`);
+      navigate('/');
     } catch (error) {
       console.log(error);
+      switch(error.message) {
+        case "Firebase: Error (auth/invalid-credential).":
+          toast.error("Email or password is incorrect"); break;
+        default:
+          toast.error(error.message);
+      }
     }
   }
 

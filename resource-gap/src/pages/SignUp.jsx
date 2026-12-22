@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { auth } from '../../lib/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router';
 
 function SignUp() {
+  const navigate = useNavigate();
 
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -14,14 +17,24 @@ function SignUp() {
 		event.preventDefault();
 
     if (passwordsDoNotMatch) {
+      toast.error("Passwords do not match");
 			return;
 		}
 
 		try {
 			const result = await createUserWithEmailAndPassword(auth, email, password);
-			console.log(`Registered ${email} successfully`, result);
+      toast.success(`Registered ${email} successfully`);
+      navigate('/');
 		} catch (error) {
 			console.log(error);
+      switch(error.message) {
+        case "Firebase: Error (auth/email-already-in-use).":
+          toast.error(`${email} is already in use, try logging in instead`); break;
+        case "Firebase: Password should be at least 6 characters (auth/weak-password).":
+          toast.error("Password must be at least 6 characters"); break;
+        default:
+          toast.error(error.message);
+      }
 		}
   }
   return (
