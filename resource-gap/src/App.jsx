@@ -9,20 +9,24 @@ import LogIn from './pages/LogIn';
 import LogOut from './pages/LogOut';
 import SignUp from './pages/SignUp';
 import { BrowserRouter, Routes, Route, NavLink } from 'react-router';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { AuthProvider, RequireAdmin, RequireAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { ToastContainer } from 'react-toastify';
 
 function AppContent() {
-  const { user, loading } = useAuth();
-  const [isAdmin] = useState(false);
+  const { user, loading, isAdmin } = useAuth();
 
   return (
     <BrowserRouter>
       <nav>
         <NavLink to="/">Search</NavLink>
         <NavLink to="/documents">Documents</NavLink>
-        <NavLink to="/profile">My Resources</NavLink>
-        <NavLink to="/create">Create</NavLink>
+        {(!loading && user) && (
+          <NavLink to="/profile">My Resources</NavLink>
+        )}
+        {(!loading && user) && (
+          <NavLink to="/create">Create</NavLink>
+        )}
         {isAdmin && (
           <NavLink to="administration">Admin</NavLink>
         )}
@@ -34,9 +38,9 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<ResourceSearch/>}/>
         <Route path="/documents" element={<Documents/>}/>
-        <Route path="/profile" element={<MyResources/>}/>
-        <Route path="/create" element={<CreateResource/>}/>
-        <Route path="/administration" element={<Administration/>}/>
+        <Route path="/profile" element={<RequireAuth><MyResources/></RequireAuth>}/>
+        <Route path="/create" element={<RequireAuth><CreateResource/></RequireAuth>}/>
+        <Route path="/administration" element={<RequireAdmin><Administration /></RequireAdmin>}/>
         <Route path="/login" element={<LogIn/>}/>
         <Route path="/logout" element={<LogOut/>}/>
         <Route path="/signup" element={<SignUp/>}/>
