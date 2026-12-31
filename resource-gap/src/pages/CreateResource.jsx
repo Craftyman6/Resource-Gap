@@ -145,7 +145,7 @@ function CreateResource() {
   return (
     <>
       <h1>Create Resource</h1>
-      <h3>For users to create or edit resources of their own.</h3>
+      <h3>Fill out the following form to create a resource on the site</h3>
       <form id="create-reource-form" onSubmit={handleSubmit}>
         {/* Organization */}
         <ResourceFormInput
@@ -319,6 +319,87 @@ function CreateResource() {
         name="referraltype"
         question="If a referral is needed, what type of referral is included?"
         subText="Examples: Provider Referral, Professional Referral, Court/Legal Referral, Referral Required for Certain Services"/>
+        {/* Accessibility features */}
+        <ResourceFormCheckbox
+        name="accessibilityFeatures"
+        question="What accessibility features does your organization/resource offer?"
+        options={[
+          "ADA Accessible",
+          "Wheelchair Accessible",
+          "Accessible Entrance",
+          "Accessible Restroom",
+          "Elevator Accessible",
+          "Accessible Parking",
+          "Transportation Accessible",
+          "Home-Based Services",
+          "Interpreter Services",
+          "Language Assistance",
+          "ASL Available",
+          "Hearing Assistance",
+          "Large Print",
+          "Braille",
+          "Accessible Documents",
+          "TDD (Telecommunications Device for the Deaf)",
+          "TTY (Teletypewriter)",
+          "Telehealth Available",
+          "Mobile/Outreach Services",
+          "Home Visits",
+          "Evening Hours",
+          "Weekend Hours",
+          "Walk-in Services",
+          "Online Application",
+          "Phone Application",
+          "Accessibility Information Not Available"
+        ]}
+        singletonName="accessibilty requirement"
+        required/>
+        {/* Interpreter services */}
+        <ResourceFormInput
+        name="interpreterServices"
+        question="If you offer interpreter services or language assistance, what languages are available?"/>
+        { /* Payment options */}
+        <ResourceFormCheckbox
+        name="paymentOptions"
+        question="What insurance/payment options does your organization/resource accept?"
+        options={[
+          "We don't accept insurance",
+          "Medicare",
+          "Managed Medicare",
+          "Medicaid",
+          "Managed Medicaid",
+          "Private Insurance",
+          "Self-Pay",
+          "Uninsured",
+          "Unknown",
+          "Free Services",
+          "Contact us for information"
+        ]}
+        singletonName="payment option"
+        required/>
+        { /* Payment requirements */}
+        <ResourceFormCheckbox
+        name="paymentRequirements"
+        question="What are the costs or payment requirements for your organization/resource services?"
+        options={[
+          "Free",
+          "No Cost for Eligable Individuals",
+          "Copay Required",
+          "Sliding Scale",
+          "Deductible May Apply",
+          "Self-Pay",
+          "Fees Vary by Service",
+          "Payment Plan Available",
+          "Financial Assistance Available",
+          "Unknown",
+          "Contact us for information"
+        ]}
+        singletonName="payment requirement"
+        required/>
+        {/* Additional information */}
+        <ResourceFormInput
+        name="additionalInformation"
+        question="Is there any additional information you would like to provide?"
+        subText="Thank you for taking your time to fill out this form!"/>
 
 				<button id="submit-button" type="submit">Submit</button>
 			</form>
