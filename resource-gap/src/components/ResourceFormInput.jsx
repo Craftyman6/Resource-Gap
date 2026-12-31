@@ -10,7 +10,6 @@ function ResourceFormInput({ name, question, required }) {
         name={name}
         type="text"
         required={required}
-        data-resource-form-input
       />
     </div>
   )

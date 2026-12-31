@@ -1,21 +1,28 @@
 import ResourceFormInput from "../components/ResourceFormInput";
 import ResourceFormList from "../components/ResourceFormList";
+import ResourceFormCategory from "../components/ResourceFormCategory";
+import { useEffect, useState } from "react";
 import '../style/CreateResource.css';
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { toast } from "react-toastify";
 
 function CreateResource() {
+  const [categories, setCategories] = useState([]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    // Collect non-empty text inputs into the response object
     const formData = new FormData(event.currentTarget);
-    const emptyInputNames = new Set(
-      [...event.currentTarget.querySelectorAll("[data-resource-form-input]")]
-        .filter((input) => input.value.trim() === "")
+    const nonEmptyTextInputNames = new Set(
+      [...event.currentTarget.querySelectorAll("input")]
+        .filter((input) => input.type === "text" && input.value.trim() !== "")
         .map((input) => input.name)
     );
     const response = Object.fromEntries(
-      [...formData.entries()].filter(([name]) => !emptyInputNames.has(name))
+      [...formData.entries()].filter(([name]) => nonEmptyTextInputNames.has(name))
     );
-
+    // Collect all list inputs as objects into the response object
     for (const listElement of event.currentTarget.querySelectorAll(
       "[data-resource-form-list]"
     )) {
@@ -25,14 +32,79 @@ function CreateResource() {
         continue;
       response[resourceFormList] = listData;
     }
+    // Collect all category inputs as objects into the response object
+    response.categories = [];
+    for (const categoryElement of event.currentTarget.querySelectorAll(
+      "[data-resource-form-category]"
+    )) {
+      // Get the category name from html marker
+      const { resourceFormCategory } = categoryElement.dataset;
+      // Skip category if it was not selected
+      const categoryData = formData.getAll(resourceFormCategory);
+      if (categoryData.length === 0)
+        continue;
+
+      // Find selected subcategories
+      let subcategories = [];
+      for (const subcategoryElement of categoryElement.querySelectorAll(
+        "[data-resource-form-subcategory]"
+      )) {
+        // Get the subcategory name from html marker
+        const { resourceFormSubcategory } = subcategoryElement.dataset;
+        // Skip subcategory if it was not selected
+        const subcategoryData = formData.getAll(resourceFormSubcategory);
+        if (subcategoryData.length === 0)
+          continue;
+        // Save subcategory
+        subcategories = [...subcategories, resourceFormSubcategory];
+      }
+
+      // Find selected services
+      let services = [];
+      for (const serviceElement of categoryElement.querySelectorAll(
+        "[data-resource-form-service]"
+      )) {
+        // Get the service name from html marker
+        const { resourceFormService } = serviceElement.dataset;
+        // Skip service if it was not selected
+        const serviceData = formData.getAll(resourceFormService);
+        if (serviceData.length === 0)
+          continue;
+        // Save service
+        services = [...services, resourceFormService];
+      }
+
+      // Add category to responce object
+      response.categories = [...response["categories"], {
+        name: resourceFormCategory,
+        subcategories: subcategories,
+        services: services
+      }];
+    }
 
     console.log(response);
   }
 
+  // Fetch category info on load
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "Categories"));
+        setCategories(snapshot.docs.map((categoryDoc) => ({
+          ...categoryDoc.data()
+        })));
+      } catch (error) {
+        toast.error(error.message);
+        console.log(error);
+      }
+    }
+    fetchCategories();
+  }, [])
+
   return (
     <>
       <h1>Create Resource</h1>
-      <p>For users to create or edit resources of their own.</p>
+      <h3>For users to create or edit resources of their own.</h3>
       <form id="create-reource-form" onSubmit={handleSubmit}>
         {/* Organization */}
         <ResourceFormInput
@@ -59,6 +131,15 @@ function CreateResource() {
         <ResourceFormInput
         name="website"
         question="What is your organization/resource website? (if applicable)"/>
+        {/* Categories */}
+        <p>Please select at least one category that correctly labels your resource:</p>
+        {categories.map((category) => {
+          return (
+            <ResourceFormCategory
+            category={category}
+            key={category.name}/>
+          )
+        })}
 
 				<button id="submit-button" type="submit">Submit</button>
 			</form>

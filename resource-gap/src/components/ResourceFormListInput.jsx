@@ -21,7 +21,7 @@ function ResourceFormListInput({ name, item, index, required, setList }) {
 
   return (
     <div className="resource-form-list-item">
-      <input name={name} value={item} onChange={handleNameChange} />
+      <input name={name} value={item} required onChange={handleNameChange} />
       <button type="button" onClick={removeItem}>X</button>
     </div>
   )

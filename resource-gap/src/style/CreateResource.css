@@ -2,6 +2,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    text-align: left;
+}
+
+p{
+    text-align: left;
+    width: 80%
 }
 
 .resource-text-input {
@@ -39,4 +45,12 @@
     display: flex;
     flex-wrap: nowrap;
     gap: .25rem;
+}
+
+.resource-form-category {
+    width: 80%;
+}
+
+.resource-form-subcategory, .resource-form-service {
+    padding-left: 1rem;
 }
