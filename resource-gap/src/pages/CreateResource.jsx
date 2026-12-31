@@ -7,6 +7,7 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { toast } from "react-toastify";
 import ResourceFormCheckbox from "../components/ResourceFormCheckbox";
+import ResourceFormRadio from "../components/ResourceFormRadio";
 
 function CreateResource() {
   const [categories, setCategories] = useState([]);
@@ -59,6 +60,17 @@ function CreateResource() {
       if (selectedOptions.length === 0)
         continue;
       response[resourceFormCheckbox] = selectedOptions;
+    }
+
+    // Collect all radio button inputs as objects into the response object
+    for (const radioElement of event.currentTarget.querySelectorAll(
+      "[data-resource-form-radio]"
+    )) {
+      const { resourceFormRadio } = radioElement.dataset;
+      const radioData = formData.getAll(resourceFormRadio);
+      if (radioData.length !== 1)
+        continue;
+      response[resourceFormRadio] = radioData[0];
     }
 
     // Collect all category inputs as objects into the response object
@@ -192,6 +204,16 @@ function CreateResource() {
         <ResourceFormInput
         name="website"
         question="What is your organization/resource website? (if applicable)"/>
+        {/* Categories */}
+        <p>Please select at least one category that correctly labels your resource:<span className="required-asterisk" aria-hidden="true"> *</span></p>
+        {categories.map((category) => {
+          return (
+            <ResourceFormCategory
+            category={category}
+            key={category.name}/>
+          )
+        })}
+        {/* Type */}
         <ResourceFormCheckbox
         name="types"
         question="What is your organization/resource type?"
@@ -209,15 +231,89 @@ function CreateResource() {
         ]}
         singletonName="type"
         required/>
-        {/* Categories */}
-        <p>Please select at least one category that correctly labels your resource:</p>
-        {categories.map((category) => {
-          return (
-            <ResourceFormCategory
-            category={category}
-            key={category.name}/>
-          )
-        })}
+        {/* Population */}
+        <ResourceFormCheckbox
+        name="populations"
+        question="What is your organization/resource's target population?"
+        options={[
+          "General Population",
+          "Older Adults/Seniors",
+          "Adults",
+          "Children",
+          "Adolescents/Young Adults",
+          "Families",
+          "Caregivers",
+          "Pregnant Individuals",
+          "Women",
+          "Men",
+          "Veterans",
+          "Individuals with Disabilities",
+          "Individuals with Mental Health Needs",
+          "Individuals with Substance Use Disorders",
+          "Individuals Experiencing Homelessness",
+          "Individuals with a Low Income",
+          "Uninsured Individuals",
+          "Underinsured Individuals",
+          "Insured Individuals",
+          "Medicare Beneficiaries",
+          "Individuals with Chronic Conditions",
+          "Individuals with Serious Illness",
+          "Individuals Needing Post-Acute Care",
+          "Individuals Returning to the Community",
+          "Justice-Involved Individuals",
+          "LGBTQ+ Community",
+          "BIPOC Populations",
+        ]}
+        singletonName="population"
+        required/>
+        {/* Geographic area */}
+        <ResourceFormInput
+        name="geographicArea"
+        question="What geographic area does your organization/resource serve?"
+        required/>
+        {/* Eligability requirements */}
+        <ResourceFormCheckbox
+        name="eligabilityRequirements"
+        question="What are your organization/resource's eligability requirements?"
+        options={[
+          "No Eligability Requirements",
+          "Age-Based",
+          "Income-Based",
+          "Insurance-Based",
+          "Medicaid Required",
+          "Medicare Required",
+          "Uninsured Only",
+          "Underinsured",
+          "Disability-Based",
+          "Diagnosis/Condition-Based",
+          "Gender-Based",
+          "Service Need-Based",
+          "Geographic Requirement",
+          "Residency Requirement",
+          "Veteran Status",
+          "Homelessness/Housing Insecurity",
+          "Pregnancy",
+          "Caregiver Status",
+          "Employment Status",
+          "Referal-Based"
+        ]}
+        singletonName="eligability requirement"
+        required/>
+        {/* Referral */}
+        <ResourceFormRadio
+        name="referral"
+        question="Is a referral required for your organization/resource's service(s)?"
+        options={[
+          "Yes",
+          "No",
+          "Sometimes",
+          "Depends on Insurance",
+          "Depends on Service",
+          "Unknown",
+          "Contact us for information"
+        ]}
+        singletonName="referral requirement"
+        required/>
 
 				<button id="submit-button" type="submit">Submit</button>
 			</form>

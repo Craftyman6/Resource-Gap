@@ -14,7 +14,7 @@ function ResourceFormCheckbox({ name, question, options, singletonName, required
     const hasCheckedOption =
       group.querySelector('input[type="checkbox"]:checked') !== null;
     firstCheckbox.setCustomValidity(
-      required && !hasCheckedOption ? "Select at least one option." : ""
+      required && !hasCheckedOption ? "Select at least one "+singletonName+"." : ""
     );
   };
 
@@ -41,12 +41,12 @@ function ResourceFormCheckbox({ name, question, options, singletonName, required
                   ? (checkbox) => checkbox && updateGroupValidity(checkbox)
                   : undefined
               }
-                onChange={(event) => {
-                  if (option === "Other") {
-                    setOtherSelected(event.currentTarget.checked);
-                  }
-                  updateGroupValidity(event.currentTarget);
-                }}/>
+              onChange={(event) => {
+                if (option === "Other") {
+                  setOtherSelected(event.currentTarget.checked);
+                }
+                updateGroupValidity(event.currentTarget);
+              }}/>
               <label
               htmlFor={id}>
                 {option}
