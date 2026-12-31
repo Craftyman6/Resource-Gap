@@ -299,7 +299,7 @@ function CreateResource() {
         ]}
         singletonName="eligability requirement"
         required/>
-        {/* Referral */}
+        {/* Referral requirement */}
         <ResourceFormRadio
         name="referral"
         question="Is a referral required for your organization/resource's service(s)?"
@@ -314,6 +314,11 @@ function CreateResource() {
         ]}
         singletonName="referral requirement"
         required/>
+        {/* Referral type */}
+        <ResourceFormInput
+        name="referraltype"
+        question="If a referral is needed, what type of referral is included?"
+        subText="Examples: Provider Referral, Professional Referral, Court/Legal Referral, Referral Required for Certain Services"/>
 
 				<button id="submit-button" type="submit">Submit</button>
 			</form>

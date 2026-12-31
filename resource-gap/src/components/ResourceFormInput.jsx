@@ -1,4 +1,4 @@
-function ResourceFormInput({ name, question, required }) {
+function ResourceFormInput({ name, question, required, subText }) {
   return (
     <div className="resource-text-input">
       <label htmlFor={name+"-input"}>
@@ -11,6 +11,7 @@ function ResourceFormInput({ name, question, required }) {
         type="text"
         required={required}
       />
+      {subText && <sub>{subText}</sub>}
     </div>
   )
 }
