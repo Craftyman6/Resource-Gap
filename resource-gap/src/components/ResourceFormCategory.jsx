@@ -16,7 +16,7 @@ function ResourceFormCategory({ category }) {
       onChange={(e) => {setSelected(e.target.checked)}}/>
       <label
       htmlFor={category.name+"-checkbox"}>
-        <u>{category.name}</u>
+        {category.name}
       </label>
       {selected && 
       <>

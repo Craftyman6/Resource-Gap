@@ -54,3 +54,19 @@ p{
 .resource-form-subcategory, .resource-form-service {
     padding-left: 1rem;
 }
+
+.resource-form-checkbox {
+    display: flex;
+    flex-direction: column;
+    width: 80%;
+    margin: 1rem 0 1rem;
+}
+
+.resource-form-checkbox [data-resource-form-checkbox-other] {
+    margin-left: .5rem;
+    width: 40%;
+
+    @media (max-width: 700px) {
+        width: 100%;
+    }
+}

@@ -6,6 +6,7 @@ import '../style/CreateResource.css';
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { toast } from "react-toastify";
+import ResourceFormCheckbox from "../components/ResourceFormCheckbox";
 
 function CreateResource() {
   const [categories, setCategories] = useState([]);
@@ -16,12 +17,18 @@ function CreateResource() {
     const formData = new FormData(event.currentTarget);
     const nonEmptyTextInputNames = new Set(
       [...event.currentTarget.querySelectorAll("input")]
-        .filter((input) => input.type === "text" && input.value.trim() !== "")
+        .filter(
+          (input) =>
+            input.type === "text" &&
+            input.value.trim() !== "" &&
+            !input.hasAttribute("data-resource-form-checkbox-other")
+        )
         .map((input) => input.name)
     );
     const response = Object.fromEntries(
       [...formData.entries()].filter(([name]) => nonEmptyTextInputNames.has(name))
     );
+
     // Collect all list inputs as objects into the response object
     for (const listElement of event.currentTarget.querySelectorAll(
       "[data-resource-form-list]"
@@ -32,6 +39,28 @@ function CreateResource() {
         continue;
       response[resourceFormList] = listData;
     }
+
+    // Collect all checkbox inputs as objects into the response object
+    for (const checkboxElement of event.currentTarget.querySelectorAll(
+      "[data-resource-form-checkbox]"
+    )) {
+      const { resourceFormCheckbox } = checkboxElement.dataset;
+      const submittedOptions = formData.getAll(resourceFormCheckbox);
+      const selectedOptions = submittedOptions.filter((option) => option !== "Other");
+      const otherInput = checkboxElement.querySelector(
+        "[data-resource-form-checkbox-other]"
+      );
+      if (submittedOptions.includes("Other")) {
+        const otherValue = otherInput?.value.trim();
+        if (otherValue) {
+          selectedOptions.push(otherValue);
+        }
+      }
+      if (selectedOptions.length === 0)
+        continue;
+      response[resourceFormCheckbox] = selectedOptions;
+    }
+
     // Collect all category inputs as objects into the response object
     response.categories = [];
     for (const categoryElement of event.currentTarget.querySelectorAll(
@@ -122,15 +151,64 @@ function CreateResource() {
         question="What city/cities is your organization/resource located in?"
         required
         singletonName="city"/>
+        {/* Counties */}
+        <ResourceFormList
+        name="counties"
+        question="What county/counties is your organization/resource located in?"
+        required
+        singletonName="county"/>
+        {/* Served counties */}
+        <ResourceFormList
+        name="servedCounties"
+        question="What county/counties does your organization/resource serve?"
+        required
+        singletonName="served county"/>
+        {/* State */}
+        <ResourceFormInput
+        name="state"
+        question="What state is your organization/resource located in?"
+        required/>
+        {/* Locations */}
+        <ResourceFormList
+        name="locations"
+        question="Please add any adresses/locations in which your organization/resource is based in."
+        singletonName="location"/>
+        {/* PHone numbers */}
+        <ResourceFormList
+        name="phones"
+        question="Please add any phone numbers your organization may have."
+        singletonName="phone number"/>
         {/* Faxes */}
         <ResourceFormList
         name="faxes"
         question="Please add any fax numbers your organization may have."
         singletonName="fax number"/>
+        {/* Hours */}
+        <ResourceFormInput
+        name="hours"
+        question="What is your organization's hours of operation?"
+        required/>
         {/* Website */}
         <ResourceFormInput
         name="website"
         question="What is your organization/resource website? (if applicable)"/>
+        <ResourceFormCheckbox
+        name="types"
+        question="What is your organization/resource type?"
+        options={[
+          "Organization",
+          "Government Agency",
+          "Healthcare Provider",
+          "Hotline",
+          "Food Pentry/Meal site",
+          "Transportation Provider",
+          "Online Resource",
+          "National Resource",
+          "Emergency Service",
+          "Program Information"
+        ]}
+        singletonName="type"
+        required/>
         {/* Categories */}
         <p>Please select at least one category that correctly labels your resource:</p>
         {categories.map((category) => {
