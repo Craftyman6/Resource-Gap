@@ -47,7 +47,7 @@ p{
     gap: .25rem;
 }
 
-.resource-form-category {
+.resource-form-category, .category-question  {
     width: 80%;
 }
 

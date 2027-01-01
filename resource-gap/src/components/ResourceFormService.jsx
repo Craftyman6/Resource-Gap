@@ -1,5 +1,6 @@
 function ResourceFormService({ service, categoryName }) {
-  const id = categoryName + "-" + service.name
+  const id = categoryName + "-" + service.name;
+
   return (
     <div
     className="resource-form-service"

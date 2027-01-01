@@ -1,5 +1,6 @@
 function ResourceFormSubcategory({ subcategory, categoryName }) {
-  const id = categoryName + "-" + subcategory.name
+  const id = categoryName + "-" + subcategory.name;
+
   return (
     <div
     className="resource-form-subcategory"

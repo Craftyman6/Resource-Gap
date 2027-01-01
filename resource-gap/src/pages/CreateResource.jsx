@@ -1,6 +1,5 @@
 import ResourceFormInput from "../components/ResourceFormInput";
 import ResourceFormList from "../components/ResourceFormList";
-import ResourceFormCategory from "../components/ResourceFormCategory";
 import { useEffect, useState } from "react";
 import '../style/CreateResource.css';
 import { collection, getDocs } from "firebase/firestore";
@@ -8,6 +7,7 @@ import { db } from "../../lib/firebase";
 import { toast } from "react-toastify";
 import ResourceFormCheckbox from "../components/ResourceFormCheckbox";
 import ResourceFormRadio from "../components/ResourceFormRadio";
+import ResourceFormCategories from "../components/ResourceFormCategories";
 
 function CreateResource() {
   const [categories, setCategories] = useState([]);
@@ -205,14 +205,8 @@ function CreateResource() {
         name="website"
         question="What is your organization/resource website? (if applicable)"/>
         {/* Categories */}
-        <p>Please select at least one category that correctly labels your resource:<span className="required-asterisk" aria-hidden="true"> *</span></p>
-        {categories.map((category) => {
-          return (
-            <ResourceFormCategory
-            category={category}
-            key={category.name}/>
-          )
-        })}
+        <ResourceFormCategories
+        categories={categories}/>
         {/* Type */}
         <ResourceFormCheckbox
         name="types"
