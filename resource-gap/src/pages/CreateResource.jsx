@@ -8,8 +8,10 @@ import { toast } from "react-toastify";
 import ResourceFormCheckbox from "../components/ResourceFormCheckbox";
 import ResourceFormRadio from "../components/ResourceFormRadio";
 import ResourceFormCategories from "../components/ResourceFormCategories";
+import { useAuth } from '../../context/useAuth';
 
 function CreateResource() {
+  const { user } = useAuth();
   const [categories, setCategories] = useState([]);
 
   const handleSubmit = async (event) => {
@@ -29,6 +31,14 @@ function CreateResource() {
     const response = Object.fromEntries(
       [...formData.entries()].filter(([name]) => nonEmptyTextInputNames.has(name))
     );
+
+    // Add user id from authentication into response object
+    try {
+      response.uid = user.uid;
+    } catch (error) {
+      toast.error(error.message);
+      return;
+    }
 
     // Collect all list inputs as objects into the response object
     for (const listElement of event.currentTarget.querySelectorAll(

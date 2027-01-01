@@ -6,7 +6,7 @@ function ResourceFormSubcategory({ subcategory, categoryName }) {
     className="resource-form-subcategory"
     data-resource-form-subcategory={subcategory.name}>
       <label
-      htmlFor={id+"-checkbox"}>
+      htmlFor={id+"-subcategory-checkbox"}>
         {subcategory.name}
       </label>
       <input

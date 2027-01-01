@@ -6,7 +6,7 @@ function ResourceFormService({ service, categoryName }) {
     className="resource-form-service"
     data-resource-form-service={service.name}>
       <label
-      htmlFor={id+"-checkbox"}>
+      htmlFor={id+"-service-checkbox"}>
         {service.name}
       </label>
       <input
