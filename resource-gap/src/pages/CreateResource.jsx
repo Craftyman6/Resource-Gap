@@ -2,7 +2,13 @@ import ResourceFormInput from "../components/ResourceFormInput";
 import ResourceFormList from "../components/ResourceFormList";
 import { useEffect, useState } from "react";
 import '../style/CreateResource.css';
-import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import {
+  arrayUnion,
+  collection,
+  doc,
+  getDocs,
+  writeBatch,
+} from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { toast } from "react-toastify";
 import ResourceFormCheckbox from "../components/ResourceFormCheckbox";
@@ -137,13 +143,123 @@ function CreateResource() {
     // Firestore time!
     // Creates a new resource document, along with a subcollection of all its categories
     try {
-      const resourceRef = doc(collection(db, "Resources"));
       const batch = writeBatch(db);
+      // Create the resource
+      const resourceRef = doc(collection(db, "Resources"));
       batch.set(resourceRef, response);
-
+      // Add category documents into the resource via a new Categories subcollection
       const resourceCategories = collection(resourceRef, "Categories");
       for (const category of categories) {
         batch.set(doc(resourceCategories), category);
+      }
+      // Add references to the document to the global Categories collection
+      const categoriesCollection = collection(db, "Categories");
+      const snapshot = await getDocs(categoriesCollection);
+      const categoryDocs = snapshot.docs;
+      for (const category of categories) {
+        // CATEGORIES
+        // Grab the category document reference from base category object
+        const foundCategoryDoc = categoryDocs.find((doc) => doc.data().name === category.name);
+        if (!foundCategoryDoc) {
+          continue;
+        }
+        // Set the resource to be added to the category if it was not already there
+        const existingResources = foundCategoryDoc.data().resources;
+        const categoryUpdate = {};
+        if (
+          !Array.isArray(existingResources)
+          || !existingResources.includes(resourceRef.id)
+        ) {
+          categoryUpdate.resources = arrayUnion(resourceRef.id);
+        }
+
+        // SUBCATEGORIES
+        // Keep track of subcategory changes
+        const updatedSubcategories = [
+          ...(foundCategoryDoc.data().subcategories ?? []),
+        ];
+        let subcategoriesChanged = false;
+        // Add every subcategory to the list if they weren't there before
+        for (const subcategory of category.subcategories) {
+          // Find the index of the subcategory in Firestore
+          const subcategoryIndex = updatedSubcategories.findIndex(
+            (currentSubcategory) =>
+              currentSubcategory.name === subcategory
+          );
+          if (subcategoryIndex === -1) {
+            continue;
+          }
+          const foundSubcategory = updatedSubcategories[subcategoryIndex];
+          // Skip if the resource has already been added to that subcategory's resource list
+          const existingSubcategoryResources = foundSubcategory.resources;
+          if (
+            Array.isArray(existingSubcategoryResources)
+            && existingSubcategoryResources.includes(resourceRef.id)
+          ) {
+            continue;
+          }
+          // Track the addition of the resource
+          updatedSubcategories[subcategoryIndex] = {
+            ...foundSubcategory,
+            resources: [
+              ...(Array.isArray(existingSubcategoryResources)
+                ? existingSubcategoryResources
+                : []),
+              resourceRef.id,
+            ],
+          };
+          subcategoriesChanged = true;
+        }
+        // Set the resources to be updated
+        if (subcategoriesChanged) {
+          categoryUpdate.subcategories = updatedSubcategories;
+        }
+
+        // SERVICES
+        // Keep track of service changes
+        const updatedServices = [
+          ...(foundCategoryDoc.data().services ?? []),
+        ];
+        let servicesChanged = false;
+        // Add every service to the list if they weren't there before
+        for (const service of category.services) {
+          // Find the index of the service in Firestore
+          const serviceIndex = updatedServices.findIndex(
+            (currentService) =>
+              currentService.name === service
+          );
+          if (serviceIndex === -1) {
+            continue;
+          }
+          const foundService = updatedServices[serviceIndex];
+          // Skip if the resource has already been added to that service's resource list
+          const existingServiceResources = foundService.resources;
+          if (
+            Array.isArray(existingServiceResources)
+            && existingServiceResources.includes(resourceRef.id)
+          ) {
+            continue;
+          }
+          // Track the addition of the resource
+          updatedServices[serviceIndex] = {
+            ...foundService,
+            resources: [
+              ...(Array.isArray(existingServiceResources)
+                ? existingServiceResources
+                : []),
+              resourceRef.id,
+            ],
+          };
+          servicesChanged = true;
+        }
+        // Set the resources to be updated
+        if (servicesChanged) {
+          categoryUpdate.services = updatedServices;
+        }
+        // Update the category with changes
+        if (Object.keys(categoryUpdate).length > 0) {
+          batch.update(foundCategoryDoc.ref, categoryUpdate);
+        }
       }
 
       await batch.commit();
