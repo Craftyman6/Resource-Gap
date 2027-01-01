@@ -9,7 +9,46 @@ service cloud.firestore {
 
     match /Categories/{categoryId} {
       allow read: if true;
-      allow write: if isRegisteredAdmin();
+      allow create, delete: if isRegisteredAdmin();
+      allow update: if isRegisteredAdmin() || isAppendingOwnedResource();
+
+      function isAppendingOwnedResource() {
+        let oldResources = resource.data.get('resources', []);
+        let newResources = request.resource.data.get('resources', []);
+        let addedResourceId = newResources[newResources.size() - 1];
+        let oldSubcategories = resource.data.get('subcategories', []);
+        let newSubcategories = request.resource.data.get('subcategories', []);
+        let oldServices = resource.data.get('services', []);
+        let newServices = request.resource.data.get('services', []);
+
+        return request.auth != null
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['resources', 'subcategories', 'services'])
+          && newResources is list
+          && oldResources is list
+          && newResources.size() == oldResources.size() + 1
+          && newResources[0:oldResources.size()] == oldResources
+          && oldSubcategories is list
+          && newSubcategories is list
+          && newSubcategories.size() == oldSubcategories.size()
+          && oldServices is list
+          && newServices is list
+          && newServices.size() == oldServices.size()
+          && getAfter(
+            /databases/$(database)/documents/Resources/$(addedResourceId)
+          ).data.uid == request.auth.uid;
+      }
+    }
+
+    match /Resources/{resourceId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+
+      match /Categories/{categoryId} {
+        allow create: if request.auth != null
+          && getAfter(/databases/$(database)/documents/Resources/$(resourceId)).data.uid
+            == request.auth.uid;
+      }
     }
 
     match /Admins/{adminId} {
