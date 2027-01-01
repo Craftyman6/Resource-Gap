@@ -2,7 +2,7 @@ import ResourceFormInput from "../components/ResourceFormInput";
 import ResourceFormList from "../components/ResourceFormList";
 import { useEffect, useState } from "react";
 import '../style/CreateResource.css';
-import { collection, getDocs } from "firebase/firestore";
+import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { toast } from "react-toastify";
 import ResourceFormCheckbox from "../components/ResourceFormCheckbox";
@@ -16,6 +16,7 @@ function CreateResource() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
     // Collect non-empty text inputs into the response object
     const formData = new FormData(event.currentTarget);
     const nonEmptyTextInputNames = new Set(
@@ -84,7 +85,7 @@ function CreateResource() {
     }
 
     // Collect all category inputs as objects into the response object
-    response.categories = [];
+    let categories = [];
     for (const categoryElement of event.currentTarget.querySelectorAll(
       "[data-resource-form-category]"
     )) {
@@ -126,14 +127,31 @@ function CreateResource() {
       }
 
       // Add category to responce object
-      response.categories = [...response["categories"], {
+      categories = [...categories, {
         name: resourceFormCategory,
         subcategories: subcategories,
         services: services
       }];
     }
 
-    console.log(response);
+    // Firestore time!
+    // Creates a new resource document, along with a subcollection of all its categories
+    try {
+      const resourceRef = doc(collection(db, "Resources"));
+      const batch = writeBatch(db);
+      batch.set(resourceRef, response);
+
+      const resourceCategories = collection(resourceRef, "Categories");
+      for (const category of categories) {
+        batch.set(doc(resourceCategories), category);
+      }
+
+      await batch.commit();
+      toast.success("Resource created successfully!");
+    } catch (error) {
+      toast.error(error.message);
+      console.log(error);
+    }
   }
 
   // Fetch category info on load

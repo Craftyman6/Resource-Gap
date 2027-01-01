@@ -12,6 +12,17 @@ service cloud.firestore {
       allow write: if isRegisteredAdmin();
     }
 
+    match /Resources/{resourceId} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+
+      match /Categories/{categoryId} {
+        allow create: if request.auth != null
+          && getAfter(/databases/$(database)/documents/Resources/$(resourceId)).data.uid
+            == request.auth.uid;
+      }
+    }
+
     match /Admins/{adminId} {
       allow get: if request.auth != null && request.auth.uid == adminId;
     }
