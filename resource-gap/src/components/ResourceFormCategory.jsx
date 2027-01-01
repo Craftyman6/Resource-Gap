@@ -20,25 +20,28 @@ function ResourceFormCategory({ category }) {
       </label>
       {selected && 
       <>
-        <p>Please select applicable {category.name} subcategories and services that pertains to your resource</p>
-        <p><b>Subcategories</b></p>
-        {category.subcategories.map((subcategory) => {
-          return (
-            <ResourceFormSubcategory
-            subcategory={subcategory}
-            categoryName={category.name}
-            key={category.name+"-"+subcategory.name}/>
-          )
-        })}
-        <p><b>Services</b></p>
-        {category.services.map((service) => {
-          return (
-            <ResourceFormService
-            service={service}
-            categoryName={category.name}
-            key={category.name+"-"+service.name}/>
-          )
-        })}
+        <div className="subcategory-question">
+          <p>Please select at least one {category.name} subcategory that pertains to your resource:<span className="required-asterisk" aria-hidden="true"> *</span></p>
+          {category.subcategories.map((subcategory) => {
+            return (
+              <ResourceFormSubcategory
+              subcategory={subcategory}
+              categoryName={category.name}
+              key={category.name+"-"+subcategory.name}/>
+            )
+          })}
+        </div>
+        <div className="service-question">
+          <p>Please select at least one {category.name} service that pertains to your resource:<span className="required-asterisk" aria-hidden="true"> *</span></p>
+          {category.services.map((service) => {
+            return (
+              <ResourceFormService
+              service={service}
+              categoryName={category.name}
+              key={category.name+"-"+service.name}/>
+            )
+          })}
+        </div>
       </>}
     </div>
   )
